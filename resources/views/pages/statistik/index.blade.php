@@ -9,13 +9,17 @@
         Statistik Inovasi Tahun {{ $year }}
     </h1>
 
+    
+
     <!-- DATA HOLDER -->
     <div id="statistik-data"
          data-monthly='@json($monthlyData)'
          data-faculty-labels='@json($facultyLabels)'
          data-faculty-totals='@json($facultyTotals)'
          data-ki-labels='@json($kiLabels)'
-         data-ki-totals='@json($kiTotals)'>
+         data-ki-totals='@json($kiTotals)'
+         data-year-labels='@json($yearLabels)'
+        data-year-totals='@json($yearTotals)'>
     </div>
 
     <!-- SUMMARY CARDS -->
@@ -44,6 +48,26 @@
         </div>
     </div>
 
+    <div class="flex justify-center mb-6">
+        <form method="GET">
+            <label class="mr-2 text-[#001349] font-semibold text-lg">
+                Pilih Tahun:
+            </label>
+
+            <select name="year"
+                onchange="this.form.submit()"
+                class="border px-4 py-2 rounded-lg shadow focus:ring-2 focus:ring-[#1A6ECE]">
+
+                @foreach($years as $y)
+                    <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>
+                        {{ $y }}
+                    </option>
+                @endforeach
+
+            </select>
+        </form>
+    </div>
+
     <!-- TOP GRID -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -55,22 +79,30 @@
             <canvas id="monthlyChart" height="200"></canvas>
         </div>
 
-        <!-- Grafik KI -->
+        <!--  -->
         <div class="bg-white rounded-2xl shadow p-6">
+            <h2 class="text-lg font-semibold text-[#001349] mb-4">
+                Grafik Inovasi per Tahun
+            </h2>
+            <canvas id="yearChart" height="200"></canvas>
+        </div>
+
+        <!-- Grafik KI -->
+        <!--<div class="bg-white rounded-2xl shadow p-6">
             <h2 class="text-lg font-semibold text-[#001349] mb-4">
                 Distribusi Hak Kekayaan Intelektual
             </h2>
             <div style="max-height:250px;">
                 <canvas id="kiChart"></canvas>
             </div>
-        </div>
+        </div>-->
 
     </div>
 
     <!-- Grafik Fakultas -->
     <div class="bg-white rounded-2xl shadow p-6">
         <h2 class="text-lg font-semibold text-[#001349] mb-6">
-            Distribusi Inovasi per Fakultas
+            Distribusi Inovasi per Fakultas ({{ $year }})
         </h2>
         <canvas id="facultyChart" height="110"></canvas>
     </div>
@@ -92,6 +124,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const facultyTotals = JSON.parse(dataEl.dataset.facultyTotals || "[]");
     const kiLabels = JSON.parse(dataEl.dataset.kiLabels || "[]");
     const kiTotals = JSON.parse(dataEl.dataset.kiTotals || "[]");
+    const yearLabels = JSON.parse(dataEl.dataset.yearLabels || "[]");
+    const yearTotals = JSON.parse(dataEl.dataset.yearTotals || "[]");
 
     const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
@@ -161,6 +195,22 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             responsive: true,
             maintainAspectRatio: false
+        }
+    });
+
+    new Chart(document.getElementById('yearChart'), {
+        type: 'bar',
+        data: {
+            labels: yearLabels,
+            datasets: [{
+                data: yearTotals,
+                backgroundColor: '#001349',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            responsive: true
         }
     });
 
