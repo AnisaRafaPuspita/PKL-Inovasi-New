@@ -49,8 +49,12 @@
 
             <form method="GET" action="{{ route('admin.dashboard') }}" class="chart-filter">
                 <select name="month" class="chart-select">
+                    <option value="all" {{ $selectedMonth === 'all' ? 'selected' : '' }}>
+                        Semua Bulan
+                    </option>
+
                     @foreach($months as $monthNumber => $monthLabel)
-                        <option value="{{ $monthNumber }}" {{ (int) $selectedMonth === (int) $monthNumber ? 'selected' : '' }}>
+                        <option value="{{ $monthNumber }}" {{ (string) $selectedMonth === (string) $monthNumber ? 'selected' : '' }}>
                             {{ $monthLabel }}
                         </option>
                     @endforeach

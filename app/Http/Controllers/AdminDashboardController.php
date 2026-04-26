@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InnovatorOfTheMonth;
 use App\Models\Innovation;
+use App\Models\Faculty;
 use App\Models\Innovator;
 use App\Models\InnovationViewStat;
 use Carbon\Carbon;
@@ -13,15 +14,24 @@ class AdminDashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $selectedMonth = (int) $request->query('month', now()->month);
+        $selectedMonth = $request->query('month', now()->month);
         $selectedYear = (int) $request->query('year', now()->year);
 
-        if ($selectedMonth < 1 || $selectedMonth > 12) {
-            $selectedMonth = now()->month;
+        if ($selectedMonth !== 'all') {
+            $selectedMonth = (int) $selectedMonth;
+
+            if ($selectedMonth < 1 || $selectedMonth > 12) {
+                $selectedMonth = now()->month;
+            }
         }
 
-        $startDate = Carbon::create($selectedYear, $selectedMonth, 1)->startOfMonth();
-        $endDate = Carbon::create($selectedYear, $selectedMonth, 1)->endOfMonth();
+        if ($selectedMonth === 'all') {
+            $startDate = Carbon::create($selectedYear, 1, 1)->startOfYear();
+            $endDate = Carbon::create($selectedYear, 12, 31)->endOfYear();
+        } else {
+            $startDate = Carbon::create($selectedYear, $selectedMonth, 1)->startOfMonth();
+            $endDate = Carbon::create($selectedYear, $selectedMonth, 1)->endOfMonth();
+        }
 
         $rows = InnovationViewStat::whereBetween('date', [
                 $startDate->toDateString(),
@@ -35,22 +45,6 @@ class AdminDashboardController extends Controller
 
         $chartLabels = [];
         $chartData = [];
-
-        for ($day = 1; $day <= $endDate->day; $day++) {
-            $chartLabels[] = $day;
-            $chartData[] = (int) ($rows[$day]->views ?? 0);
-        }
-
-        $stats = [
-            'total_innovations' => Innovation::count(),
-            'total_innovators' => Innovator::count(),
-            'total_visited' => (int) InnovationViewStat::sum('views'),
-        ];
-
-        $innovatorOfMonth = InnovatorOfTheMonth::with(['innovation', 'innovator.faculty'])
-            ->where('is_active', 1)
-            ->latest()
-            ->first();
 
         $months = [
             1 => 'Januari',
@@ -66,6 +60,53 @@ class AdminDashboardController extends Controller
             11 => 'November',
             12 => 'Desember',
         ];
+
+        if ($selectedMonth === 'all') {
+            $rows = InnovationViewStat::selectRaw('MONTH(date) as month, SUM(views) as total')
+                ->whereYear('date', $selectedYear)
+                ->groupBy('month')
+                ->pluck('total', 'month');
+
+            $chartLabels = [];
+            $chartData = [];
+
+            for ($m = 1; $m <= 12; $m++) {
+                $chartLabels[] = $months[$m];
+                $chartData[] = (int) ($rows[$m] ?? 0);
+            }
+        } else {
+            $rows = InnovationViewStat::whereBetween('date', [
+                    $startDate->toDateString(),
+                    $endDate->toDateString()
+                ])
+                ->orderBy('date')
+                ->get(['date', 'views'])
+                ->keyBy(function ($row) {
+                    return Carbon::parse($row->date)->day;
+                });
+
+            $chartLabels = [];
+            $chartData = [];
+
+            for ($day = 1; $day <= $endDate->day; $day++) {
+                $chartLabels[] = $day;
+                $chartData[] = (int) ($rows[$day]->views ?? 0);
+            }
+        }
+            
+
+        $stats = [
+            'total_innovations' => Innovation::count(),
+            'total_innovators' => Innovator::count(),
+            'total_visited' => (int) InnovationViewStat::sum('views'),
+        ];
+
+        $innovatorOfMonth = InnovatorOfTheMonth::with(['innovation', 'innovator.faculty'])
+            ->where('is_active', 1)
+            ->latest()
+            ->first();
+
+        
 
         $years = InnovationViewStat::selectRaw('YEAR(date) as year')
             ->whereNotNull('date')
@@ -88,6 +129,7 @@ class AdminDashboardController extends Controller
             ->selectRaw('ki_type, COUNT(*) as total')
             ->whereNotNull('ki_type')
             ->where('ki_type', '!=', '')
+            ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('ki_type')
             ->pluck('total', 'ki_type');
 
@@ -103,15 +145,20 @@ class AdminDashboardController extends Controller
             ->with('faculty')
             ->selectRaw('faculty_id, COUNT(*) as total')
             ->whereNotNull('faculty_id')
+            ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('faculty_id')
-            ->get();
+            ->pluck('total', 'faculty_id');
+
+        $faculties = Faculty::query()
+            ->orderBy('name')
+            ->get(['id', 'name']);
 
         $facultyChartLabels = [];
         $facultyChartData = [];
 
-        foreach ($facultyCounts as $item) {
-            $facultyChartLabels[] = optional($item->faculty)->name ?? 'Tidak diketahui';
-            $facultyChartData[] = (int) $item->total;
+        foreach ($faculties as $faculty) {
+            $facultyChartLabels[] = $faculty->name;
+            $facultyChartData[] = (int) ($facultyCounts[$faculty->id] ?? 0);    
         }
 
         return view('admin.dashboard', compact(
