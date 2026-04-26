@@ -22,9 +22,6 @@
         <th style="width:120px;" class="text-center">Tahun</th>
         <th style="width:180px;" class="text-center">Nama Penghargaan</th>
         <th style="width:180px;" class="text-center">Deskripsi</th>
-        <th style="width:140px;" class="text-center">Sumber</th>
-        <th style="width:140px;" class="text-center">Logo</th>
-        <th style="width:140px;" class="text-center">Foto</th>
         <th style="width:200px;" class="text-center">Aksi</th>
       </tr>
     </thead>
@@ -55,7 +52,18 @@
           </td>
 
           <td style="white-space:normal;">
-            {{ $r->achievement ?? '-' }}
+            @if(!empty($r->reference_link))
+              <a href="{{ $r->reference_link }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="font-weight:600;color:#061a4d;text-decoration:underline;">
+                {{ $r->achievement ?? '-' }}
+              </a>
+            @else
+              <span style="font-weight:600;">
+                {{ $r->achievement ?? '-' }}
+              </span>
+            @endif
           </td>
 
           <td style="white-space:normal;">
@@ -77,45 +85,6 @@
                 </a>
               @endif
 
-            @else
-              <span class="text-muted">-</span>
-            @endif
-          </td>
-
-          <td class="text-center">
-            @if(!empty($r->reference_link))
-              <a href="{{ $r->reference_link }}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="btn btn-sm btn-outline-primary">
-                Lihat
-              </a>
-            @else
-              <span class="text-muted">-</span>
-            @endif
-          </td>
-
-          <td class="text-center">
-            @if(!empty($r->logo))
-              <img src="{{ asset('storage/'.$r->logo) }}"
-                   style="height:42px;border-radius:8px;cursor:pointer;object-fit:contain;"
-                   alt="Logo"
-                   data-bs-toggle="modal"
-                   data-bs-target="#imagePreviewModal"
-                   data-image="{{ asset('storage/'.$r->logo) }}">
-            @else
-              <span class="text-muted">-</span>
-            @endif
-          </td>
-
-          <td class="text-center">
-            @if(!empty($photoUrl))
-              <img src="{{ $photoUrl }}"
-                   style="height:54px;border-radius:8px;cursor:pointer;object-fit:cover;"
-                   alt="Foto"
-                   data-bs-toggle="modal"
-                   data-bs-target="#imagePreviewModal"
-                   data-image="{{ $photoUrl }}">
             @else
               <span class="text-muted">-</span>
             @endif
@@ -157,7 +126,7 @@
         </tr>
       @empty
         <tr>
-          <td colspan="8" class="text-center text-muted">
+          <td colspan="5" class="text-center text-muted">
             Belum ada peringkat.
           </td>
         </tr>
@@ -363,5 +332,6 @@ thead.custom-thead th{
   text-align:center;
   text-align-last:center;
 }
+
 </style>
 @endpush
