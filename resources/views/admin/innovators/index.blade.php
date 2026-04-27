@@ -25,8 +25,6 @@
         <tr>
           <th style="width:110px;" class="text-center">Foto</th>
           <th style="min-width:200px;" class="text-center">Nama</th>
-          <th style="min-width:180px;" class="text-center">Fakultas</th>
-          <th style="min-width:280px;" class="text-center">Deskripsi</th>
           <th style="min-width:260px;" class="text-center">Inovasi</th>
           <th style="min-width:280px;" class="text-center">Aksi</th>
         </tr>
@@ -50,16 +48,7 @@
 
             <td class="text-center">
               <div class="cell-strong">{{ $row->innovator?->name ?? '-' }}</div>
-            </td>
-
-            <td class="text-center">
-              <div class="cell-muted">{{ $row->innovator?->faculty?->name ?? '-' }}</div>
-            </td>
-
-            <td>
-              <div class="desc-text">
-                {{ \Illuminate\Support\Str::limit($row->description ?? '-', 110) }}
-              </div>
+              <div class="cell-sub">{{ $row->innovator?->faculty->name ?? '-' }}</div>
             </td>
 
             <td>
@@ -108,7 +97,7 @@
           </tr>
         @empty
           <tr>
-            <td colspan="6" class="text-center text-muted py-4">Belum ada data.</td>
+            <td colspan="5" class="text-center text-muted py-4">Belum ada data.</td>
           </tr>
         @endforelse
       </tbody>
@@ -262,6 +251,13 @@ table td, table th{
 @media (max-width: 576px){
   .status-select{ min-width: 112px; padding-left: 12px; padding-right: 30px; }
   .photo-thumb, .photo-empty{ width:54px; height:54px; border-radius:12px; }
+}
+
+.cell-sub{
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-top: 2px;
 }
 </style>
 

@@ -49,8 +49,12 @@
 
             <form method="GET" action="{{ route('admin.dashboard') }}" class="chart-filter">
                 <select name="month" class="chart-select">
+                    <option value="all" {{ $selectedMonth === 'all' ? 'selected' : '' }}>
+                        Semua Bulan
+                    </option>
+
                     @foreach($months as $monthNumber => $monthLabel)
-                        <option value="{{ $monthNumber }}" {{ (int) $selectedMonth === (int) $monthNumber ? 'selected' : '' }}>
+                        <option value="{{ $monthNumber }}" {{ (string) $selectedMonth === (string) $monthNumber ? 'selected' : '' }}>
                             {{ $monthLabel }}
                         </option>
                     @endforeach
@@ -77,17 +81,8 @@
         </div>
     </div>
 
-    <div class="chart-grid-two mb-4">
-        <div class="panel chart-panel-half">
-            <div class="section-title mb-3">Grafik Jenis KI</div>
-            <div class="chart-box-sm">
-                <canvas id="kiTypeChart"
-                    data-labels='@json($kiChartLabels)'
-                    data-values='@json($kiChartData)'></canvas>
-            </div>
-        </div>
-
-        <div class="panel chart-panel-half">
+    <div class="mb-4">
+        <div class="panel">
             <div class="section-title mb-3">Grafik Kategori Fakultas</div>
             <div class="chart-box-sm">
                 <canvas id="facultyChart"
@@ -147,7 +142,7 @@
         }
 
         .chart-box-sm{
-            height:360px;
+            height:420px;
         }
 
         @media (max-width: 992px){
@@ -173,7 +168,6 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const viewsCanvas = document.getElementById('viewsChart');
-    const kiCanvas = document.getElementById('kiTypeChart');
     const facultyCanvas = document.getElementById('facultyChart');
 
     if (typeof Chart === 'undefined') {
@@ -199,41 +193,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     pointRadius: 4,
                     pointHoverRadius: 5,
                     fill: false
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            precision: 0
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    if (kiCanvas) {
-        const kiLabels = JSON.parse(kiCanvas.dataset.labels || '[]');
-        const kiValues = JSON.parse(kiCanvas.dataset.values || '[]');
-
-        new Chart(kiCanvas, {
-            type: 'bar',
-            data: {
-                labels: kiLabels,
-                datasets: [{
-                    label: 'Jumlah Inovasi',
-                    data: kiValues,
-                    borderWidth: 1,
-                    borderRadius: 10
                 }]
             },
             options: {

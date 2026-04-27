@@ -22,12 +22,17 @@
         body { background: var(--bg); }
 
         .app {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 280px 1fr;
+            display: block;
         }
 
         .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+
             background: var(--navy);
             color: #fff;
             padding: 18px 14px;
@@ -126,6 +131,7 @@
 
         .content {
             padding: 26px 28px;
+            margin-left: 280px; 
         }
 
         .panel {
